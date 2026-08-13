@@ -6,11 +6,7 @@
 <title>Quran Explorer | Junaid Zulfiqar</title>
 
 <style>
-*{
-  box-sizing:border-box;
-  margin:0;
-  padding:0
-}
+*{box-sizing:border-box;margin:0;padding:0}
 
 body{
   font-family:Arial,Helvetica,sans-serif;
@@ -41,9 +37,7 @@ header p{
   flex:1
 }
 
-.search-card,
-.surah-head,
-.ayah{
+.search-card,.surah-head,.ayah{
   background:rgba(255,255,255,.075);
   border:1px solid rgba(255,255,255,.14);
   border-radius:20px;
@@ -85,6 +79,10 @@ button{
   font-weight:700;
   cursor:pointer;
   font-size:16px
+}
+
+button:hover{
+  background:#e7c66e
 }
 
 button:disabled{
@@ -133,6 +131,19 @@ button:disabled{
   margin:13px 0
 }
 
+/* Bismillah is intentionally rendered OUTSIDE the Ayah text */
+.bismillah{
+  direction:rtl;
+  text-align:center;
+  font-size:1.9rem;
+  line-height:2;
+  color:#d8b45a;
+  margin:0 auto 25px;
+  padding:8px 10px 18px;
+  border-bottom:1px solid rgba(216,180,90,.3);
+  font-weight:500
+}
+
 .ayah-number{
   display:inline-flex;
   width:36px;
@@ -179,17 +190,10 @@ footer strong{
 }
 
 @media(max-width:600px){
-  .search-card{
-    padding:18px
-  }
-
-  button{
-    width:100%
-  }
-
-  .ayah-arabic{
-    font-size:1.5rem
-  }
+  .search-card{padding:18px}
+  button{width:100%}
+  .ayah-arabic{font-size:1.5rem}
+  .bismillah{font-size:1.45rem}
 }
 </style>
 </head>
@@ -204,9 +208,7 @@ footer strong{
 <main class="container">
 
   <section class="search-card">
-
     <div class="search-row">
-
       <input
         id="surahInput"
         type="number"
@@ -215,66 +217,48 @@ footer strong{
         value="2"
         placeholder="Enter Surah number (1–114)"
       >
-
-      <button id="searchBtn">
-        Search Surah
-      </button>
-
+      <button id="searchBtn">Search Surah</button>
     </div>
 
     <div class="hint">
       Enter a Surah number from 1 to 114.
     </div>
-
   </section>
 
   <div id="status" class="status"></div>
 
   <div id="result">
-
     <div class="empty">
       Enter a Surah number and click “Search Surah”.
     </div>
-
   </div>
 
 </main>
 
 <footer>
-  © 2026 All Rights Reserved · Developed by
-  <strong>Junaid Zulfiqar</strong>
+  © 2026 All Rights Reserved · Developed by <strong>Junaid Zulfiqar</strong>
 </footer>
 
 <script>
 
-/* =========================================================
-   PRODUCTION N8N WEBHOOK URL
-   ========================================================= */
-
 const WEBHOOK_URL =
   "https://junaidzulfiqarrr.app.n8n.cloud/webhook/quran/surah";
 
+const input = document.getElementById("surahInput");
+const button = document.getElementById("searchBtn");
+const status = document.getElementById("status");
+const result = document.getElementById("result");
 
-/* =========================================================
-   DOM ELEMENTS
-   ========================================================= */
+/*
+  EXACT Bismillah returned by your Quran API.
 
-const input =
-  document.getElementById("surahInput");
+  Your API response is:
+  بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ هُوَ ٱللَّهُ أَحَدٌ
 
-const button =
-  document.getElementById("searchBtn");
-
-const status =
-  document.getElementById("status");
-
-const result =
-  document.getElementById("result");
-
-
-/* =========================================================
-   ESCAPE HTML
-   ========================================================= */
+  We remove ONLY this exact beginning from Ayah 1.
+*/
+const BISMILLAH =
+  "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
 
 function escapeHTML(value){
 
@@ -287,219 +271,217 @@ function escapeHTML(value){
 
 }
 
-
-/* =========================================================
-   STATUS MESSAGE
-   ========================================================= */
-
 function showStatus(message,error=false){
 
   status.textContent = message;
-
   status.style.display = "block";
-
-  status.className =
-    "status" + (error ? " error" : "");
+  status.className = "status" + (error ? " error" : "");
 
 }
 
+/*
+  Remove Quranic combining marks ONLY for comparison.
+  The original Arabic text is never modified unless the exact
+  Bismillah is found at the beginning.
+*/
+function normalizeForBismillah(text){
 
-/* =========================================================
-   NORMALIZE N8N RESPONSE
-   ========================================================= */
+  return String(text || "")
+    .normalize("NFKC")
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g,"")
+    .replace(/[ٱأإآ]/g,"ا")
+    .replace(/ى/g,"ي")
+    .replace(/\s+/g," ")
+    .trim();
+
+}
+
+const NORMALIZED_BISMILLAH =
+  normalizeForBismillah(BISMILLAH);
+
+/*
+  FINAL BISMILLAH SEPARATOR
+
+  This does NOT depend on:
+  - Ayah number type
+  - API object structure
+  - a particular Arabic font
+  - browser language
+
+  It simply checks whether the Arabic text STARTS with
+  the Bismillah returned by your API.
+*/
+function separateBismillah(text){
+
+  const original = String(text || "").trim();
+
+  if(!original){
+    return {
+      bismillah:"",
+      arabic:""
+    };
+  }
+
+  const normalizedOriginal =
+    normalizeForBismillah(original);
+
+  if(normalizedOriginal.startsWith(NORMALIZED_BISMILLAH)){
+
+    /*
+      Find the end of the first four words in the ORIGINAL
+      Arabic string, so Quranic characters/diacritics remain intact.
+    */
+    const words = original.split(/\s+/);
+
+    if(words.length >= 4){
+
+      const remaining =
+        words.slice(4).join(" ").trim();
+
+      return {
+        bismillah:BISMILLAH,
+        arabic:remaining
+      };
+
+    }
+
+  }
+
+  return {
+    bismillah:"",
+    arabic:original
+  };
+
+}
 
 function normalizeResponse(payload){
-
-  /* Direct array */
 
   if(Array.isArray(payload)){
     return payload;
   }
 
-
-  /* data array */
-
-  if(
-    payload &&
-    Array.isArray(payload.data)
-  ){
+  if(payload && Array.isArray(payload.data)){
     return payload.data;
   }
 
-
-  /* items array */
-
-  if(
-    payload &&
-    Array.isArray(payload.items)
-  ){
+  if(payload && Array.isArray(payload.items)){
     return payload.items;
   }
 
-
-  /* results array */
-
-  if(
-    payload &&
-    Array.isArray(payload.results)
-  ){
+  if(payload && Array.isArray(payload.results)){
     return payload.results;
   }
 
+  if(payload && typeof payload === "object"){
 
-  /* Object response */
-
-  if(
-    payload &&
-    typeof payload === "object"
-  ){
-
-    const values =
-      Object.values(payload);
-
-
-    /*
-      n8n may return an object
-      whose values are actual items
-    */
+    const values = Object.values(payload);
 
     if(
       values.length &&
       values.every(
-        v =>
-          v &&
-          typeof v === "object" &&
-          !Array.isArray(v)
+        v => v &&
+        typeof v === "object" &&
+        !Array.isArray(v)
       )
     ){
-
       return values;
-
     }
-
-
-    /* Single ayah object */
 
     if(
       "ayahNumber" in payload ||
       "arabic" in payload ||
       "english" in payload
     ){
-
       return [payload];
-
     }
 
   }
-
 
   return [];
 
 }
 
-
-/* =========================================================
-   RENDER SURAH
-   ========================================================= */
-
 function render(rows){
 
   if(!rows.length){
 
-    result.innerHTML = `
-      <div class="empty">
-        No Quran data found.
-      </div>
-    `;
+    result.innerHTML =
+      '<div class="empty">No Quran data found.</div>';
 
     return;
   }
 
-
   const first = rows[0];
-
 
   result.innerHTML = `
 
     <section class="surah-head">
 
       <h2>
-        ${escapeHTML(
-          first.surahEnglishName || "Surah"
-        )}
+        ${escapeHTML(first.surahEnglishName || "Surah")}
       </h2>
 
       <p>
-        Surah
-        ${escapeHTML(
-          first.surahNumber ?? ""
-        )}
-        ·
-        ${rows.length}
-        Ayahs
+        Surah ${escapeHTML(first.surahNumber ?? "")}
+        · ${rows.length} Ayahs
       </p>
 
       <div class="arabic-name">
-
-        ${escapeHTML(
-          first.surahArabicName || ""
-        )}
-
+        ${escapeHTML(first.surahArabicName || "")}
       </div>
 
     </section>
 
+    ${rows.map(row => {
 
-    ${rows.map(row => `
+      /*
+        IMPORTANT:
+        We check the Arabic text itself, not only ayahNumber.
+        This guarantees that the Bismillah is separated whenever
+        the API sends it at the beginning of an Ayah.
+      */
+      const separated =
+        separateBismillah(row.arabic);
 
-      <article class="ayah">
+      return `
 
-        <div class="ayah-number">
+        <article class="ayah">
 
-          ${escapeHTML(
-            row.ayahNumber
-          )}
+          ${
+            separated.bismillah
+              ? `
+                <div class="bismillah">
+                  ${escapeHTML(separated.bismillah)}
+                </div>
+              `
+              : ""
+          }
 
-        </div>
+          <div class="ayah-number">
+            ${escapeHTML(row.ayahNumber)}
+          </div>
 
+          <div class="ayah-arabic">
+            ${escapeHTML(separated.arabic)}
+          </div>
 
-        <div class="ayah-arabic">
+          <div class="ayah-english">
+            ${escapeHTML(row.english)}
+          </div>
 
-          ${escapeHTML(
-            row.arabic
-          )}
+        </article>
 
-        </div>
+      `;
 
-
-        <div class="ayah-english">
-
-          ${escapeHTML(
-            row.english
-          )}
-
-        </div>
-
-      </article>
-
-    `).join("")}
+    }).join("")}
 
   `;
 
 }
 
-
-/* =========================================================
-   SEARCH SURAH
-   ========================================================= */
-
 async function searchSurah(){
 
-  const surah =
-    Number(input.value);
-
-
-  /* Validate Surah number */
+  const surah = Number(input.value);
 
   if(
     !Number.isInteger(surah) ||
@@ -515,45 +497,25 @@ async function searchSurah(){
     return;
   }
 
-
-  /* Disable button */
-
   button.disabled = true;
 
-
-  showStatus(
-    `Loading Surah ${surah}...`
-  );
-
+  showStatus(`Loading Surah ${surah}...`);
 
   result.innerHTML = "";
 
-
   try{
 
-    /* =====================================================
-       CALL PRODUCTION N8N WEBHOOK
-       ===================================================== */
-
-    const response =
-      await fetch(
-        `${WEBHOOK_URL}?surah=${encodeURIComponent(surah)}`,
-        {
-          method:"GET",
-          headers:{
-            "Accept":"application/json"
-          }
+    const response = await fetch(
+      `${WEBHOOK_URL}?surah=${encodeURIComponent(surah)}`,
+      {
+        method:"GET",
+        headers:{
+          "Accept":"application/json"
         }
-      );
+      }
+    );
 
-
-    /* Get response text */
-
-    const text =
-      await response.text();
-
-
-    /* Check server response */
+    const text = await response.text();
 
     if(!response.ok){
 
@@ -563,17 +525,11 @@ async function searchSurah(){
 
     }
 
-
-    /* =====================================================
-       PARSE JSON
-       ===================================================== */
-
     let payload;
 
     try{
 
-      payload =
-        JSON.parse(text);
+      payload = JSON.parse(text);
 
     }catch{
 
@@ -583,16 +539,7 @@ async function searchSurah(){
 
     }
 
-
-    /* =====================================================
-       NORMALIZE RESPONSE
-       ===================================================== */
-
-    const rows =
-      normalizeResponse(payload);
-
-
-    /* Check data */
+    const rows = normalizeResponse(payload);
 
     if(!rows.length){
 
@@ -607,60 +554,34 @@ async function searchSurah(){
 
     }
 
-
-    /* =====================================================
-       SORT AYahs
-       ===================================================== */
-
     rows.sort(
       (a,b) =>
         Number(a.ayahNumber || 0) -
         Number(b.ayahNumber || 0)
     );
 
-
-    /* =====================================================
-       RENDER DATA
-       ===================================================== */
-
     render(rows);
-
-
-    /* Success message */
 
     showStatus(
       `${rows[0].surahEnglishName || "Surah"} loaded successfully — ${rows.length} Ayahs.`
     );
 
-
   }catch(error){
 
     console.error(error);
-
 
     showStatus(
       "Unable to load the Surah.",
       true
     );
 
-
     result.innerHTML = `
-
       <div class="empty">
-
-        <p>
-          ${escapeHTML(
-            error.message
-          )}
-        </p>
-
+        <p>${escapeHTML(error.message)}</p>
       </div>
-
     `;
 
   }finally{
-
-    /* Re-enable button */
 
     button.disabled = false;
 
@@ -668,31 +589,17 @@ async function searchSurah(){
 
 }
 
-
-/* =========================================================
-   BUTTON CLICK
-   ========================================================= */
-
 button.addEventListener(
   "click",
   searchSurah
 );
 
-
-/* =========================================================
-   ENTER KEY
-   ========================================================= */
-
 input.addEventListener(
   "keydown",
   e => {
-
     if(e.key === "Enter"){
-
       searchSurah();
-
     }
-
   }
 );
 
