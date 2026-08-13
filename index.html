@@ -4,62 +4,196 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quran Explorer | Junaid Zulfiqar</title>
+
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-  font-family:Arial,Helvetica,sans-serif;min-height:100vh;
-  background:linear-gradient(135deg,#061a14,#0b3d2e 55%,#071f18);
-  color:#fff;display:flex;flex-direction:column
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0
 }
-header{text-align:center;padding:34px 20px 20px}
-header h1{font-size:clamp(2rem,5vw,3.5rem);margin-bottom:8px}
-header p{color:#b9d8ce}
-.container{width:min(1050px,92%);margin:20px auto 40px;flex:1}
-.search-card,.surah-head,.ayah{
+
+body{
+  font-family:Arial,Helvetica,sans-serif;
+  min-height:100vh;
+  background:linear-gradient(135deg,#061a14,#0b3d2e 55%,#071f18);
+  color:#fff;
+  display:flex;
+  flex-direction:column
+}
+
+header{
+  text-align:center;
+  padding:34px 20px 20px
+}
+
+header h1{
+  font-size:clamp(2rem,5vw,3.5rem);
+  margin-bottom:8px
+}
+
+header p{
+  color:#b9d8ce
+}
+
+.container{
+  width:min(1050px,92%);
+  margin:20px auto 40px;
+  flex:1
+}
+
+.search-card,
+.surah-head,
+.ayah{
   background:rgba(255,255,255,.075);
   border:1px solid rgba(255,255,255,.14);
   border-radius:20px;
   backdrop-filter:blur(12px)
 }
-.search-card{padding:24px}
-.search-row{display:flex;gap:12px;flex-wrap:wrap}
+
+.search-card{
+  padding:24px
+}
+
+.search-row{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap
+}
+
 input{
-  flex:1;min-width:220px;padding:15px 17px;border:1px solid rgba(255,255,255,.2);
-  border-radius:12px;background:rgba(0,0,0,.2);color:#fff;font-size:16px;outline:none
+  flex:1;
+  min-width:220px;
+  padding:15px 17px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:12px;
+  background:rgba(0,0,0,.2);
+  color:#fff;
+  font-size:16px;
+  outline:none
 }
-input::placeholder{color:#a9c6bd}
+
+input::placeholder{
+  color:#a9c6bd
+}
+
 button{
-  border:0;border-radius:12px;padding:15px 24px;background:#d8b45a;
-  color:#10231c;font-weight:700;cursor:pointer;font-size:16px
+  border:0;
+  border-radius:12px;
+  padding:15px 24px;
+  background:#d8b45a;
+  color:#10231c;
+  font-weight:700;
+  cursor:pointer;
+  font-size:16px
 }
-button:disabled{opacity:.6;cursor:wait}
-.hint{margin-top:10px;color:#9fc0b6;font-size:13px}
+
+button:disabled{
+  opacity:.6;
+  cursor:wait
+}
+
+.hint{
+  margin-top:10px;
+  color:#9fc0b6;
+  font-size:13px
+}
+
 .status{
-  margin:20px 0;padding:14px 17px;border-radius:12px;
-  background:rgba(255,255,255,.08);color:#d9eee7;display:none
+  margin:20px 0;
+  padding:14px 17px;
+  border-radius:12px;
+  background:rgba(255,255,255,.08);
+  color:#d9eee7;
+  display:none
 }
-.status.error{background:rgba(180,40,40,.22);color:#ffd6d6}
-.surah-head{padding:22px;margin-bottom:15px}
-.surah-head h2{font-size:1.8rem;margin-bottom:6px}
-.surah-head .arabic-name{font-size:2rem;direction:rtl;margin-top:12px}
-.ayah{padding:22px;margin:13px 0}
+
+.status.error{
+  background:rgba(180,40,40,.22);
+  color:#ffd6d6
+}
+
+.surah-head{
+  padding:22px;
+  margin-bottom:15px
+}
+
+.surah-head h2{
+  font-size:1.8rem;
+  margin-bottom:6px
+}
+
+.surah-head .arabic-name{
+  font-size:2rem;
+  direction:rtl;
+  margin-top:12px
+}
+
+.ayah{
+  padding:22px;
+  margin:13px 0
+}
+
 .ayah-number{
-  display:inline-flex;width:36px;height:36px;align-items:center;justify-content:center;
-  border-radius:50%;background:#d8b45a;color:#10231c;font-weight:700;margin-bottom:15px
+  display:inline-flex;
+  width:36px;
+  height:36px;
+  align-items:center;
+  justify-content:center;
+  border-radius:50%;
+  background:#d8b45a;
+  color:#10231c;
+  font-weight:700;
+  margin-bottom:15px
 }
-.ayah-arabic{direction:rtl;text-align:right;font-size:1.8rem;line-height:2.1;margin-bottom:14px}
-.ayah-english{color:#d8e8e2;line-height:1.75;font-size:1rem}
-.empty{text-align:center;padding:55px 20px;color:#a9c6bd}
+
+.ayah-arabic{
+  direction:rtl;
+  text-align:right;
+  font-size:1.8rem;
+  line-height:2.1;
+  margin-bottom:14px
+}
+
+.ayah-english{
+  color:#d8e8e2;
+  line-height:1.75;
+  font-size:1rem
+}
+
+.empty{
+  text-align:center;
+  padding:55px 20px;
+  color:#a9c6bd
+}
+
 footer{
-  text-align:center;padding:22px 15px;color:#a9c6bd;
-  border-top:1px solid rgba(255,255,255,.1);font-size:14px
+  text-align:center;
+  padding:22px 15px;
+  color:#a9c6bd;
+  border-top:1px solid rgba(255,255,255,.1);
+  font-size:14px
 }
-footer strong{color:#d8b45a}
+
+footer strong{
+  color:#d8b45a
+}
+
 @media(max-width:600px){
-  .search-card{padding:18px}button{width:100%}.ayah-arabic{font-size:1.5rem}
+  .search-card{
+    padding:18px
+  }
+
+  button{
+    width:100%
+  }
+
+  .ayah-arabic{
+    font-size:1.5rem
+  }
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -68,155 +202,501 @@ footer strong{color:#d8b45a}
 </header>
 
 <main class="container">
+
   <section class="search-card">
+
     <div class="search-row">
-      <input id="surahInput" type="number" min="1" max="114" value="2"
-             placeholder="Enter Surah number (1–114)">
-      <button id="searchBtn">Search Surah</button>
+
+      <input
+        id="surahInput"
+        type="number"
+        min="1"
+        max="114"
+        value="2"
+        placeholder="Enter Surah number (1–114)"
+      >
+
+      <button id="searchBtn">
+        Search Surah
+      </button>
+
     </div>
-    <div class="hint">Enter a Surah number from 1 to 114.</div>
+
+    <div class="hint">
+      Enter a Surah number from 1 to 114.
+    </div>
+
   </section>
 
   <div id="status" class="status"></div>
+
   <div id="result">
-    <div class="empty">Enter a Surah number and click “Search Surah”.</div>
+
+    <div class="empty">
+      Enter a Surah number and click “Search Surah”.
+    </div>
+
   </div>
+
 </main>
 
 <footer>
-  © 2026 All Rights Reserved · Developed by <strong>Junaid Zulfiqar</strong>
+  © 2026 All Rights Reserved · Developed by
+  <strong>Junaid Zulfiqar</strong>
 </footer>
 
 <script>
-const WEBHOOK_URL="https://junaidzulfiqarr.app.n8n.cloud/webhook/quran/surah";
-const input=document.getElementById("surahInput");
-const button=document.getElementById("searchBtn");
-const status=document.getElementById("status");
-const result=document.getElementById("result");
+
+/* =========================================================
+   PRODUCTION N8N WEBHOOK URL
+   ========================================================= */
+
+const WEBHOOK_URL =
+  "https://junaidzulfiqarrr.app.n8n.cloud/webhook/quran/surah";
+
+
+/* =========================================================
+   DOM ELEMENTS
+   ========================================================= */
+
+const input =
+  document.getElementById("surahInput");
+
+const button =
+  document.getElementById("searchBtn");
+
+const status =
+  document.getElementById("status");
+
+const result =
+  document.getElementById("result");
+
+
+/* =========================================================
+   ESCAPE HTML
+   ========================================================= */
 
 function escapeHTML(value){
+
   return String(value ?? "")
-    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
-    .replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+
 }
+
+
+/* =========================================================
+   STATUS MESSAGE
+   ========================================================= */
 
 function showStatus(message,error=false){
-  status.textContent=message;
-  status.style.display="block";
-  status.className="status"+(error?" error":"");
+
+  status.textContent = message;
+
+  status.style.display = "block";
+
+  status.className =
+    "status" + (error ? " error" : "");
+
 }
 
-/*
-  n8n can return the items in several valid JSON shapes.
-  This function normalizes them into one array.
-*/
+
+/* =========================================================
+   NORMALIZE N8N RESPONSE
+   ========================================================= */
+
 function normalizeResponse(payload){
-  if(Array.isArray(payload)) return payload;
 
-  if(payload && Array.isArray(payload.data)) return payload.data;
-  if(payload && Array.isArray(payload.items)) return payload.items;
-  if(payload && Array.isArray(payload.results)) return payload.results;
+  /* Direct array */
 
-  // n8n may return an object whose values are the actual items
-  if(payload && typeof payload==="object"){
-    const values=Object.values(payload);
-    if(values.length && values.every(v=>v && typeof v==="object" && !Array.isArray(v))){
-      return values;
-    }
-
-    // Single ayah object
-    if("ayahNumber" in payload || "arabic" in payload || "english" in payload){
-      return [payload];
-    }
+  if(Array.isArray(payload)){
+    return payload;
   }
+
+
+  /* data array */
+
+  if(
+    payload &&
+    Array.isArray(payload.data)
+  ){
+    return payload.data;
+  }
+
+
+  /* items array */
+
+  if(
+    payload &&
+    Array.isArray(payload.items)
+  ){
+    return payload.items;
+  }
+
+
+  /* results array */
+
+  if(
+    payload &&
+    Array.isArray(payload.results)
+  ){
+    return payload.results;
+  }
+
+
+  /* Object response */
+
+  if(
+    payload &&
+    typeof payload === "object"
+  ){
+
+    const values =
+      Object.values(payload);
+
+
+    /*
+      n8n may return an object
+      whose values are actual items
+    */
+
+    if(
+      values.length &&
+      values.every(
+        v =>
+          v &&
+          typeof v === "object" &&
+          !Array.isArray(v)
+      )
+    ){
+
+      return values;
+
+    }
+
+
+    /* Single ayah object */
+
+    if(
+      "ayahNumber" in payload ||
+      "arabic" in payload ||
+      "english" in payload
+    ){
+
+      return [payload];
+
+    }
+
+  }
+
 
   return [];
+
 }
+
+
+/* =========================================================
+   RENDER SURAH
+   ========================================================= */
 
 function render(rows){
+
   if(!rows.length){
-    result.innerHTML='<div class="empty">No Quran data found.</div>';
+
+    result.innerHTML = `
+      <div class="empty">
+        No Quran data found.
+      </div>
+    `;
+
     return;
   }
 
-  const first=rows[0];
 
-  result.innerHTML=`
+  const first = rows[0];
+
+
+  result.innerHTML = `
+
     <section class="surah-head">
-      <h2>${escapeHTML(first.surahEnglishName || "Surah")}</h2>
-      <p>Surah ${escapeHTML(first.surahNumber ?? "")} · ${rows.length} Ayahs</p>
-      <div class="arabic-name">${escapeHTML(first.surahArabicName || "")}</div>
+
+      <h2>
+        ${escapeHTML(
+          first.surahEnglishName || "Surah"
+        )}
+      </h2>
+
+      <p>
+        Surah
+        ${escapeHTML(
+          first.surahNumber ?? ""
+        )}
+        ·
+        ${rows.length}
+        Ayahs
+      </p>
+
+      <div class="arabic-name">
+
+        ${escapeHTML(
+          first.surahArabicName || ""
+        )}
+
+      </div>
+
     </section>
 
-    ${rows.map(row=>`
+
+    ${rows.map(row => `
+
       <article class="ayah">
-        <div class="ayah-number">${escapeHTML(row.ayahNumber)}</div>
-        <div class="ayah-arabic">${escapeHTML(row.arabic)}</div>
-        <div class="ayah-english">${escapeHTML(row.english)}</div>
+
+        <div class="ayah-number">
+
+          ${escapeHTML(
+            row.ayahNumber
+          )}
+
+        </div>
+
+
+        <div class="ayah-arabic">
+
+          ${escapeHTML(
+            row.arabic
+          )}
+
+        </div>
+
+
+        <div class="ayah-english">
+
+          ${escapeHTML(
+            row.english
+          )}
+
+        </div>
+
       </article>
+
     `).join("")}
+
   `;
+
 }
 
-async function searchSurah(){
-  const surah=Number(input.value);
 
-  if(!Number.isInteger(surah)||surah<1||surah>114){
-    showStatus("Please enter a valid Surah number between 1 and 114.",true);
+/* =========================================================
+   SEARCH SURAH
+   ========================================================= */
+
+async function searchSurah(){
+
+  const surah =
+    Number(input.value);
+
+
+  /* Validate Surah number */
+
+  if(
+    !Number.isInteger(surah) ||
+    surah < 1 ||
+    surah > 114
+  ){
+
+    showStatus(
+      "Please enter a valid Surah number between 1 and 114.",
+      true
+    );
+
     return;
   }
 
-  button.disabled=true;
-  showStatus(`Loading Surah ${surah}...`);
-  result.innerHTML="";
+
+  /* Disable button */
+
+  button.disabled = true;
+
+
+  showStatus(
+    `Loading Surah ${surah}...`
+  );
+
+
+  result.innerHTML = "";
+
 
   try{
-    const response=await fetch(
-      `${WEBHOOK_URL}?surah=${encodeURIComponent(surah)}`,
-      {method:"GET",headers:{"Accept":"application/json"}}
-    );
 
-    const text=await response.text();
+    /* =====================================================
+       CALL PRODUCTION N8N WEBHOOK
+       ===================================================== */
+
+    const response =
+      await fetch(
+        `${WEBHOOK_URL}?surah=${encodeURIComponent(surah)}`,
+        {
+          method:"GET",
+          headers:{
+            "Accept":"application/json"
+          }
+        }
+      );
+
+
+    /* Get response text */
+
+    const text =
+      await response.text();
+
+
+    /* Check server response */
 
     if(!response.ok){
-      throw new Error(`Server returned ${response.status}: ${text}`);
+
+      throw new Error(
+        `Server returned ${response.status}: ${text}`
+      );
+
     }
+
+
+    /* =====================================================
+       PARSE JSON
+       ===================================================== */
 
     let payload;
+
     try{
-      payload=JSON.parse(text);
+
+      payload =
+        JSON.parse(text);
+
     }catch{
-      throw new Error("The n8n webhook did not return valid JSON.");
+
+      throw new Error(
+        "The n8n webhook did not return valid JSON."
+      );
+
     }
 
-    const rows=normalizeResponse(payload);
+
+    /* =====================================================
+       NORMALIZE RESPONSE
+       ===================================================== */
+
+    const rows =
+      normalizeResponse(payload);
+
+
+    /* Check data */
 
     if(!rows.length){
-      console.log("Raw webhook response:",payload);
-      throw new Error("Webhook responded, but no Surah/Ayah items were found.");
+
+      console.log(
+        "Raw webhook response:",
+        payload
+      );
+
+      throw new Error(
+        "Webhook responded, but no Surah/Ayah items were found."
+      );
+
     }
 
-    // Sort by Ayah number so the Quran remains in correct order.
-    rows.sort((a,b)=>Number(a.ayahNumber||0)-Number(b.ayahNumber||0));
+
+    /* =====================================================
+       SORT AYahs
+       ===================================================== */
+
+    rows.sort(
+      (a,b) =>
+        Number(a.ayahNumber || 0) -
+        Number(b.ayahNumber || 0)
+    );
+
+
+    /* =====================================================
+       RENDER DATA
+       ===================================================== */
 
     render(rows);
-    showStatus(`${rows[0].surahEnglishName || "Surah"} loaded successfully — ${rows.length} Ayahs.`);
+
+
+    /* Success message */
+
+    showStatus(
+      `${rows[0].surahEnglishName || "Surah"} loaded successfully — ${rows.length} Ayahs.`
+    );
+
+
   }catch(error){
+
     console.error(error);
-    showStatus("Unable to load the Surah.",true);
-    result.innerHTML=`
+
+
+    showStatus(
+      "Unable to load the Surah.",
+      true
+    );
+
+
+    result.innerHTML = `
+
       <div class="empty">
-        <p>${escapeHTML(error.message)}</p>
-      </div>`;
+
+        <p>
+          ${escapeHTML(
+            error.message
+          )}
+        </p>
+
+      </div>
+
+    `;
+
   }finally{
-    button.disabled=false;
+
+    /* Re-enable button */
+
+    button.disabled = false;
+
   }
+
 }
 
-button.addEventListener("click",searchSurah);
-input.addEventListener("keydown",e=>{
-  if(e.key==="Enter") searchSurah();
-});
+
+/* =========================================================
+   BUTTON CLICK
+   ========================================================= */
+
+button.addEventListener(
+  "click",
+  searchSurah
+);
+
+
+/* =========================================================
+   ENTER KEY
+   ========================================================= */
+
+input.addEventListener(
+  "keydown",
+  e => {
+
+    if(e.key === "Enter"){
+
+      searchSurah();
+
+    }
+
+  }
+);
+
 </script>
+
 </body>
 </html>
